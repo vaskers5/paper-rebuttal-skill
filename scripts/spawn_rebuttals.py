@@ -158,10 +158,11 @@ def main() -> int:
         # rebuttal.
         content = out_path.read_text() if out_path is not None else ""
         size = len(content)
-        has_concern_block = ("Concern" in content) or ("concern" in content)
-        has_classification = any(
-            tag in content for tag in ("Accept", "Clarify", "Disagree", "Defer")
-        )
+        # Structural checks: at least one numbered concern block + at least one
+        # Classification line. These are produced by the prompt template, so a
+        # rebuttal that doesn't contain them is malformed regardless of length.
+        has_concern_block = "### Concern" in content
+        has_classification = "**Classification:**" in content
         if size < 400 or not has_concern_block or not has_classification:
             print(
                 f"[spawn_rebuttals] {reviewer_id} FAIL_CONTENT "
